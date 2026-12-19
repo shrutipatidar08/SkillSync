@@ -13,7 +13,8 @@ function Profile() {
   const [linkedin, setLinkedin] = useState("");
   const [isSaved, setIsSaved] = useState(false);
   const [loading, setLoading] = useState(true);
-
+const [profilePicture, setProfilePicture] = useState("");
+const [photoLoading, setPhotoLoading] = useState(false);
   const skillOptions = [
     "C++", "Java", "Python", "JavaScript", "React",
     "Node.js", "MongoDB", "SQL", "HTML/CSS", "Express.js"
@@ -35,7 +36,7 @@ function Profile() {
         });
 
         const student = response.data;
-
+setProfilePicture(student.profilePicture || "");
         setCollegeName(student.college || "");
         setBio(student.bio || "");
         setSkills(student.skills || []);
@@ -130,7 +131,81 @@ function Profile() {
   if (loading) {
     return <p>Loading profile...</p>;
   }
+async function handlePhotoUpload(e) {
+  const file = e.target.files[0];
 
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image");
+    e.target.value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image must be smaller than 5 MB");
+    e.target.value = "";
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("profilePicture", file);
+
+  try {
+    setPhotoLoading(true);
+
+    const response = await API.post("/profile/photo", formData, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      }
+    });
+
+    setProfilePicture(response.data.profilePicture);
+
+    const student = JSON.parse(
+      localStorage.getItem("student") || "{}"
+    );
+
+    student.profilePicture = response.data.profilePicture;
+    localStorage.setItem("student", JSON.stringify(student));
+
+    alert(response.data.message);
+  } catch (error) {
+    alert(error.response?.data?.message || "Photo upload failed");
+  } finally {
+    setPhotoLoading(false);
+    e.target.value = "";
+  }
+}
+
+async function handleRemovePhoto() {
+  if (!window.confirm("Remove your profile picture?")) return;
+
+  try {
+    setPhotoLoading(true);
+
+    const response = await API.delete("/profile/photo", {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+      }
+    });
+
+    setProfilePicture("");
+
+    const student = JSON.parse(
+      localStorage.getItem("student") || "{}"
+    );
+
+    student.profilePicture = "";
+    localStorage.setItem("student", JSON.stringify(student));
+
+    alert(response.data.message);
+  } catch (error) {
+    alert(error.response?.data?.message || "Unable to remove photo");
+  } finally {
+    setPhotoLoading(false);
+  }
+}
   return (
     <div className="profile-page">
       <div className="profile-card">
@@ -146,6 +221,38 @@ function Profile() {
             Tell other students about yourself and find
             people to learn and build with.
           </p>
+          <div className="profile-photo-section">
+  <div className="profile-photo-avatar">
+    {profilePicture ? (
+      <img src={profilePicture} alt="Profile" />
+    ) : (
+      collegeName.charAt(0).toUpperCase() || "S"
+    )}
+  </div>
+
+  <label className="photo-upload-btn">
+    {photoLoading ? "Please wait..." : "Upload / Change Photo"}
+
+    <input
+      type="file"
+      accept="image/*"
+      onChange={handlePhotoUpload}
+      disabled={photoLoading}
+      hidden
+    />
+  </label>
+
+  {profilePicture && (
+    <button
+      type="button"
+      className="photo-remove-btn"
+      onClick={handleRemovePhoto}
+      disabled={photoLoading}
+    >
+      Remove Photo
+    </button>
+  )}
+</div>
         </div>
 
         {/* Profile Completion */}
@@ -257,8 +364,12 @@ function Profile() {
         {isSaved && (
           <div className="saved-profile">
             <div className="profile-avatar">
-              {collegeName.charAt(0).toUpperCase()}
-            </div>
+  {profilePicture ? (
+    <img src={profilePicture} alt="Profile" />
+  ) : (
+    collegeName.charAt(0).toUpperCase()
+  )}
+</div>
 
             <h2>Your Profile</h2>
             <p><strong>College:</strong> {collegeName}</p>

@@ -10,12 +10,7 @@ const studentSchema = new mongoose.Schema(
     bio: { type: String, default: "" },
     skills: [{ type: String }],
     interests: [{ type: String }],
-    github: { type: String, default: "" },
-    linkedin: { type: String, default: "" },
-profilePicture: {
-  type: String,
-  default: ""
-},
+    
 
 github: {
   type: String,
@@ -23,6 +18,15 @@ github: {
 },
 
 linkedin: {
+  type: String,
+  default: ""
+},
+profilePicture: {
+  type: String,
+  default: ""
+},
+
+profilePicturePublicId: {
   type: String,
   default: ""
 },

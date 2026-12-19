@@ -2786,3 +2786,91 @@ button {
     gap: 15px;
   }
 }
+
+/* Profile photo upload */
+.profile-photo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.profile-photo-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #7654df;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.profile-photo-avatar img,
+.profile-avatar img,
+.student-avatar img,
+.conversation-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.photo-upload-btn,
+.photo-remove-btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  border: none;
+  font-size: 14px;
+}
+
+.photo-upload-btn {
+  background: #7654df;
+  color: white;
+}
+
+.photo-remove-btn {
+  background: #fce8e8;
+  color: #c62828;
+}
+
+.photo-upload-btn:hover {
+  background: #6040c4;
+}
+
+.photo-remove-btn:hover {
+  background: #f8d5d5;
+}
+
+.photo-upload-btn:has(input:disabled),
+.photo-remove-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-picture-preview {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-top: 12px;
+}
+
+/* Student and chat avatars */
+.student-avatar,
+.profile-avatar {
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.conversation-avatar {
+  overflow: hidden;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

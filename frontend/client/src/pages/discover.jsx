@@ -333,11 +333,16 @@ function Discover() {
                 className="student-card"
                 key={student._id}
               >
-
-                <div className="student-avatar">
-                  {student.name?.charAt(0).toUpperCase()}
-                </div>
-
+<div className="student-avatar">
+  {student.profilePicture ? (
+    <img
+      src={student.profilePicture}
+      alt={student.name}
+    />
+  ) : (
+    student.name?.charAt(0).toUpperCase()
+  )}
+</div>
                 <h2>{student.name}</h2>
 
                 <p className="student-college">

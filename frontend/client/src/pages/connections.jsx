@@ -67,9 +67,16 @@ function Connections() {
             {connections.map((student) => (
               <div className="student-card" key={student._id}>
                 <div className="student-card-top">
-                  <div className="student-avatar">
-                    {student.name?.charAt(0).toUpperCase()}
-                  </div>
+                 <div className="student-avatar">
+  {student.profilePicture ? (
+    <img
+      src={student.profilePicture}
+      alt={student.name}
+    />
+  ) : (
+    student.name?.charAt(0).toUpperCase()
+  )}
+</div>
                   <span className="student-status">Connected</span>
                 </div>
 

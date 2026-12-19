@@ -31,7 +31,7 @@ function Home() {
           <Link to="/discover">Discover</Link>
           <Link to="/connections">Connections</Link>
           <Link to="/chat">Messages</Link>
-          <Link to="/profile">My Profile</Link>
+         
           <Logout />
         </>
       ) : (

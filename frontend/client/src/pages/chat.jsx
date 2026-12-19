@@ -103,9 +103,12 @@ function Chat() {
   useEffect(() => {
     if (!token) return;
 
-    const socket = io("http://localhost:5000", {
-      auth: { token }
-    });
+    const socket = io(
+  import.meta.env.VITE_SOCKET_URL || "http://localhost:5000",
+  {
+    auth: { token }
+  }
+);;
 
     socketRef.current = socket;
 
@@ -344,15 +347,17 @@ function Chat() {
                     setError("");
                   }}
                 >
-                  <div className="conversation-avatar">
-                    {user.name?.charAt(0).toUpperCase()}
+                <div className="conversation-avatar">
+  {user.profilePicture ? (
+    <img src={user.profilePicture} alt={user.name} />
+  ) : (
+    user.name?.charAt(0).toUpperCase()
+  )}
 
-                    <span
-                      className={`online-dot ${
-                        isOnline ? "online" : ""
-                      }`}
-                    />
-                  </div>
+  <span
+    className={`online-dot ${isOnline ? "online" : ""}`}
+  />
+</div>
 
                   <div className="conversation-info">
                     <strong>{user.name}</strong>
@@ -398,8 +403,15 @@ function Chat() {
               <div className="chat-header">
 
                 <div className="conversation-avatar">
-                  {selectedUser.name?.charAt(0).toUpperCase()}
-                </div>
+  {selectedUser.profilePicture ? (
+    <img
+      src={selectedUser.profilePicture}
+      alt={selectedUser.name}
+    />
+  ) : (
+    selectedUser.name?.charAt(0).toUpperCase()
+  )}
+</div>
 
                 <div>
                   <h3>{selectedUser.name}</h3>
