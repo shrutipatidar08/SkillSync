@@ -1,6 +1,6 @@
 
 const Message = require("../models/Message");
-const Student = require("../models/Student");
+const Student = require("../models/student");
 
 // Get all conversations
 exports.getConversations = async (req, res) => {

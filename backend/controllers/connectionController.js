@@ -1,5 +1,5 @@
 
-const Student = require("../models/Student");
+const Student = require("../models/student");
 
 // Send connection request
 exports.sendRequest = async (req, res) => {
