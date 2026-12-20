@@ -103,12 +103,12 @@ function Chat() {
   useEffect(() => {
     if (!token) return;
 
-    const socket = io(
+  const socket = io(
   import.meta.env.VITE_SOCKET_URL || "http://localhost:5000",
   {
-    auth: { token }
+    auth: { token },
   }
-);;
+);
 
     socketRef.current = socket;
 
