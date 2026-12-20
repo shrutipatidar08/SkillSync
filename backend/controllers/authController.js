@@ -3,7 +3,7 @@ const Student = require("../models/student");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const cloudinary = require("../config/cloudinary");
-
+const Message = require("../models/Message");
 async function uploadToCloudinary(file) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -122,5 +122,89 @@ exports.login = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+
+exports.deleteAccount = async (req, res) => {
+  try {
+    const { password } = req.body;
+    const userId = req.user.id;
+
+    if (!password) {
+      return res.status(400).json({
+        message: "Password is required to delete your account"
+      });
+    }
+
+    const student = await Student.findById(userId);
+
+    if (!student) {
+      return res.status(404).json({
+        message: "Account not found"
+      });
+    }
+
+    const isPasswordCorrect = await bcrypt.compare(
+      password,
+      student.password
+    );
+
+    if (!isPasswordCorrect) {
+      return res.status(400).json({
+        message: "Incorrect password"
+      });
+    }
+
+    // Preserve messages, but anonymize the deleted account.
+    await Message.updateMany(
+      { sender: student._id },
+      { $set: { senderName: "Unknown User" } }
+    );
+
+    await Message.updateMany(
+      { receiver: student._id },
+      { $set: { receiverName: "Unknown User" } }
+    );
+
+    // Remove this student from every other student's relationships.
+    await Student.updateMany(
+      {},
+      {
+        $pull: {
+          connections: student._id,
+          sentRequests: student._id,
+          receivedRequests: student._id
+        }
+      }
+    );
+
+    // Delete the actual account and its personal data.
+    await Student.findByIdAndDelete(student._id);
+
+    // Cloudinary cleanup should not undo account deletion if it fails.
+    if (student.profilePicturePublicId) {
+      try {
+        await cloudinary.uploader.destroy(
+          student.profilePicturePublicId
+        );
+      } catch (cloudinaryError) {
+        console.error(
+          "Profile image cleanup failed:",
+          cloudinaryError.message
+        );
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Account deleted successfully. Your old messages are preserved anonymously."
+    });
+  } catch (error) {
+    console.error("Delete account error:", error);
+
+    res.status(500).json({
+      message: "Unable to delete account. Please try again."
+    });
   }
 };

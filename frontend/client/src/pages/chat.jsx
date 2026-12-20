@@ -400,37 +400,41 @@ function Chat() {
           ) : (
             <>
               {/* Header */}
-              <div className="chat-header">
+          <div className="chat-header">
 
-                <div className="conversation-avatar">
-  {selectedUser.profilePicture ? (
-    <img
-      src={selectedUser.profilePicture}
-      alt={selectedUser.name}
-    />
-  ) : (
-    selectedUser.name?.charAt(0).toUpperCase()
+  <div className="conversation-avatar">
+    {selectedUser.profilePicture ? (
+      <img
+        src={selectedUser.profilePicture}
+        alt={selectedUser.name}
+      />
+    ) : (
+      selectedUser.name?.charAt(0).toUpperCase()
+    )}
+  </div>
+
+  <div>
+    <h3>{selectedUser.name}</h3>
+
+    <p>
+      {onlineUsers.includes(String(selectedUser._id))
+        ? "Online"
+        : "Offline"}
+    </p>
+  </div>
+
+  {selectedUser.name !== "Unknown User" && (
+    <Link
+      to={`/student/${selectedUser._id}`}
+      className="chat-profile-link"
+    >
+      View Profile
+    </Link>
   )}
+
 </div>
 
-                <div>
-                  <h3>{selectedUser.name}</h3>
-
-                  <p>
-                    {onlineUsers.includes(String(selectedUser._id))
-                      ? "Online"
-                      : "Offline"}
-                  </p>
-                </div>
-
-                <Link
-                  to={`/student/${selectedUser._id}`}
-                  className="chat-profile-link"
-                >
-                  View Profile
-                </Link>
-
-              </div>
+              
 
               {/* Messages */}
               <div className="chat-messages">

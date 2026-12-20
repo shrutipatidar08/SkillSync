@@ -8,20 +8,25 @@ const messageSchema = new mongoose.Schema(
       ref: "Student",
       required: true
     },
-
     receiver: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Student",
       required: true
     },
-
+    senderName: {
+      type: String,
+      default: ""
+    },
+    receiverName: {
+      type: String,
+      default: ""
+    },
     text: {
       type: String,
       required: true,
       trim: true,
       maxlength: 5000
     },
-
     readAt: {
       type: Date,
       default: null

@@ -56,7 +56,7 @@ app.use("/api/chat", chatRoutes);
 const onlineUsers = new Map();
 
 // Authenticate Socket.IO connections
-io.use((socket, next) => {
+io.use(async (socket, next) => {
   try {
     const token = socket.handshake.auth?.token;
 
@@ -75,6 +75,11 @@ io.use((socket, next) => {
   } catch (error) {
     next(new Error("Invalid or expired token"));
   }
+  const studentExists = await Student.findById(decoded.id).select("_id");
+
+if (!studentExists) {
+  return next(new Error("Account no longer exists"));
+}
 });
 
 io.on("connection", (socket) => {
